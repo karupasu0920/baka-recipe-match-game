@@ -195,7 +195,7 @@ button{border-bottom-width:1px;border-radius:8px}
   </svg>
 </div></header>
 <div class="wrap">
-  <p class="about">2026年12月19日の「首里城正殿完成記念 囲碁フェスティバル」で大盤解説された一局を、あとから並べ直せる記念ページです。1682年、琉球から江戸への使節団に加わっていた琉球第一の打ち手ペーチン・ハマヒガ（親雲上濱比賀）が、名人・本因坊道策に四子で挑みました。道策が14目勝ち、もう一局はハマヒガが2目勝ったと伝わります。<small>（対局の経緯の出典：<a href="https://ja.wikipedia.org/wiki/%E6%9C%AC%E5%9B%A0%E5%9D%8A%E9%81%93%E7%AD%96" style="color:inherit">Wikipedia「本因坊道策」</a>。名前の表記・読みは資料により異なります）</small></p>
+  <p class="about">首里城正殿完成記念 囲碁フェスティバルで大盤解説された一局を、あとから並べ直せる記念ページです。1682年、琉球のペーチン・ハマヒガ（親雲上濱比賀）が本因坊道策に四子で挑み、道策が14目勝ちと伝わります。<small>（出典：<a href="https://ja.wikipedia.org/wiki/%E6%9C%AC%E5%9B%A0%E5%9D%8A%E9%81%93%E7%AD%96" style="color:inherit">Wikipedia「本因坊道策」</a>）</small></p>
   <div class="boardbox"><svg id="board" viewBox="0 0 600 600" role="img" aria-label="碁盤"></svg></div>
 
   <section class="stat"><div id="info-top"></div>
@@ -223,23 +223,6 @@ button{border-bottom-width:1px;border-radius:8px}
         <dt>ゲスト</dt><dd>下地玄昭八段、知念かおり六段</dd>
       </dl>
       <p class="dim" style="margin:8px 0 0;font-size:11.5px">大会のチラシとプログラム冊子の記載によります。</p>
-    </div>
-    <div class="fest">
-      <h2 class="sec">わたしたちの記録</h2>
-      <p style="margin:0 0 8px;font-size:13.5px"><b style="color:var(--kon)">ハンデクラスC組</b>（6チーム）・29番で出場</p>
-      <label class="fld">チーム名<input id="f-team" type="text" autocomplete="off"></label>
-      <div class="g3">
-        <label class="fld">1人目<input id="f-m1" type="text" autocomplete="off"></label>
-        <label class="fld">2人目<input id="f-m2" type="text" autocomplete="off"></label>
-        <label class="fld">3人目<input id="f-m3" type="text" autocomplete="off"></label>
-      </div>
-      <div class="rnd"><b>1回戦</b><input id="f-o1" type="text" placeholder="相手チーム" aria-label="1回戦の相手"><select id="f-r1" aria-label="1回戦の結果"><option value="">結果</option><option>勝ち</option><option>負け</option></select></div>
-      <div class="rnd"><b>2回戦</b><input id="f-o2" type="text" placeholder="相手チーム" aria-label="2回戦の相手"><select id="f-r2" aria-label="2回戦の結果"><option value="">結果</option><option>勝ち</option><option>負け</option></select></div>
-      <div class="rnd"><b>3回戦</b><input id="f-o3" type="text" placeholder="相手チーム" aria-label="3回戦の相手"><select id="f-r3" aria-label="3回戦の結果"><option value="">結果</option><option>勝ち</option><option>負け</option></select></div>
-      <p class="score" id="f-score"></p>
-      <label class="fld" style="margin-top:8px">ひとこと<textarea id="f-note" placeholder="この日の思い出"></textarea></label>
-      <div class="row2"><button id="f-copy">記録をコピー</button></div>
-      <p class="dim" style="margin:8px 0 0;font-size:11.5px">入力した内容はこの端末のブラウザだけに保存されます。ほかの人には見えません。</p>
     </div>
   </div>
   <div class="panel" id="p-flow"></div>
@@ -293,7 +276,6 @@ const COLS="ABCDEFGHJKLMNOPQRST", NB=19, CELL=30, M=33;
 const W=DATA.wr||null;
 const mv=DATA.moves, HAND=["D4","Q4","D16","Q16"];
 const $=id=>document.getElementById(id);
-const FEST0={team:"新宿囲碁サロンA",m2:"かぼす"};
 const st={fest:{},k:0,tab:"omoide",numMode:1,spd:1,memos:{},cm:"s"};
 const NUMMODES=["最新のみ","直近5手","すべて","なし"], SPDS=[["ゆっくり",1600],["ふつう",900],["はやい",350]];
 let timer=null;
@@ -437,24 +419,7 @@ function memoShow(){
   if(document.activeElement!==ta)ta.value=st.memos[key]||"";
 }
 function saveMemos(){try{localStorage.setItem("kifu1682memos",JSON.stringify(st.memos))}catch(e){}}
-const FIDS=["team","m1","m2","m3","o1","o2","o3","r1","r2","r3","note"];
-function festScore(){const r=["r1","r2","r3"].map(i=>st.fest[i]||""),w=r.filter(x=>x==="勝ち").length,l=r.filter(x=>x==="負け").length;
-  $("f-score").textContent=(w+l)?`チーム成績　${w}勝${l}敗`:""}
-function festInit(){
-  let saved=null;try{saved=JSON.parse(localStorage.getItem("kifu1682fest")||"null")}catch(e){}
-  st.fest=Object.assign({},saved||FEST0,st.fest);if(st.fest.m2==="あゆか")st.fest.m2="かぼす";
-  for(const i of FIDS){const e=$("f-"+i);e.value=st.fest[i]||"";e.addEventListener("input",()=>{if(e.value)st.fest[i]=e.value;else delete st.fest[i];try{localStorage.setItem("kifu1682fest",JSON.stringify(st.fest))}catch(x){}festScore();
-    try{self.claude?.hot?.snapshot(()=>({k:st.k,tab:st.tab,memos:st.memos,numMode:st.numMode,spd:st.spd,cm:st.cm,fest:st.fest}))}catch(x){}})}
-  festScore();
-  $("f-copy").onclick=async()=>{const f=st.fest,L=[];
-    L.push("首里城正殿完成記念 囲碁フェスティバル（2026年12月19日）");if(f.team)L.push("チーム："+f.team);
-    const m=[f.m1,f.m2,f.m3].filter(Boolean);if(m.length)L.push("メンバー："+m.join("、"));
-    [1,2,3].forEach(n=>{if(f["o"+n]||f["r"+n])L.push(`${n}回戦：${f["o"+n]||""} ${f["r"+n]||""}`.trim())});
-    if($("f-score").textContent)L.push($("f-score").textContent);if(f.note)L.push(f.note);
-    try{await navigator.clipboard.writeText(L.join("\n"));toast("コピーしました")}catch(e){toast("コピーできませんでした")}};
-}
 function build(){
-  festInit();
   $("p-flow").innerHTML=DATA.phases.map(p=>`<div class="phase" data-a="${p[0]}" data-b="${p[1]}"><h3>${p[0]}〜${p[1]}手　${p[2]}</h3><p>${p[3]}</p><p class="dim" style="font-size:12px">この区間で多い場所：${p[4]}</p></div>`).join("")+`<p class="dim">場所の流れの要約で、手の良し悪しの評価ではありません。タップでその区間の最初へ進みます。</p>`;
   document.querySelectorAll(".phase").forEach(e=>e.onclick=()=>{stop();go(+e.dataset.a)});
   $("p-scene").innerHTML=DATA.scenes.map(s=>`<button class="scene" data-n="${s[0]}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join("");
@@ -501,7 +466,7 @@ addEventListener("keydown",e=>{
 });
 
 // 自動更新：GitHub Pagesで開いている人向け。version.json と APP_VERSION が違えば再読み込みする（起動時・5分ごと・画面に戻った時）
-const APP_VERSION="k7";
+const APP_VERSION="k8";
 try{const k0=sessionStorage.getItem("kifu1682k");if(k0!==null){sessionStorage.removeItem("kifu1682k");st.k=Math.max(0,Math.min(241,+k0||0))}}catch(e){}
 async function checkUpdate(){
   if(!/github\.io$/.test(location.hostname))return;
