@@ -167,7 +167,9 @@ button{border-bottom-width:1px;border-radius:8px}
 .dock .ctl button{padding:13px 0;font-size:15px;font-weight:600}
 .dock .ctl button.main{font-size:18px;font-weight:800}
 .dock .bar input[type=range]{height:26px}
+.maker{margin:0;background:var(--kon);color:#f7e9c2;font:700 12.5px/1 var(--disp);letter-spacing:.16em;text-align:center;padding:8px 12px;border-bottom:2px solid var(--kin)}
 </style>
+<p class="maker">カボスspot用制作物</p>
 <header class="hero"><div class="in">
   <p class="eye">首里城正殿完成記念 囲碁フェスティバル　参加記念</p>
   <p class="who">本因坊道策 × ペーチン・ハマヒガ</p>
@@ -499,7 +501,7 @@ addEventListener("keydown",e=>{
 });
 
 // 自動更新：GitHub Pagesで開いている人向け。version.json と APP_VERSION が違えば再読み込みする（起動時・5分ごと・画面に戻った時）
-const APP_VERSION="k6";
+const APP_VERSION="k7";
 try{const k0=sessionStorage.getItem("kifu1682k");if(k0!==null){sessionStorage.removeItem("kifu1682k");st.k=Math.max(0,Math.min(241,+k0||0))}}catch(e){}
 async function checkUpdate(){
   if(!/github\.io$/.test(location.hostname))return;
