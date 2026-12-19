@@ -168,10 +168,38 @@ button{border-bottom-width:1px;border-radius:8px}
 .dock .ctl button.main{font-size:18px;font-weight:800}
 .dock .bar input[type=range]{height:26px}
 .maker{margin:0;background:var(--kon);color:#f7e9c2;font:700 12.5px/1 var(--disp);letter-spacing:.16em;text-align:center;padding:8px 12px;border-bottom:2px solid var(--kin)}
+
+/* k9 (2026-12-19)：スマホ1画面に「盤＋形勢＋操作」が収まるよう圧縮。ヒーローは約1/3、盤は画面の高さに合わせて縮む */
+.maker{padding:6px 12px;font-size:12px}
+.hero .in{min-height:0;padding:9px 14px 11px}
+.hero .eye{font-size:11px;letter-spacing:.05em}
+.hero .who{font-size:13.5px;margin:4px 0 0}
+.hero h1{font-size:32px}
+.hero .rule{font-size:11.5px;margin:3px 0 0;max-width:200px}
+.hero .ishi,.hero .tate,.hero .kumo{display:none}
+.hero .castle{position:absolute;right:-4px;bottom:0;width:124px;margin:0}
+.hero .hana{width:64px;right:-10px;bottom:-10px}
+.hero{border-bottom-width:3px}
+.wrap{padding-top:8px;gap:7px}
+.boardbox{margin:0;align-self:center;width:min(calc(100% + 20px),max(290px,calc(100dvh - 405px)))}
+.stat{padding:7px 10px 8px}
+.stat .top{margin-bottom:5px}
+.stat h2{font-size:20px}.stat h2 .dot{width:17px;height:17px}.stat h2 small{font-size:13px}
+.vd{padding:5px 10px;font-size:12.5px}
+.mini .wrbar{height:28px;font-size:14px}
+.cells{margin-top:6px;gap:5px;grid-template-columns:1fr 1.1fr 1fr}
+.cells>div{padding:4px 7px;gap:0}
+.cells span,.cells i{font-size:10.5px}
+.cells b{font-size:14.5px}
+.stat .note{margin-top:6px;font-size:13.5px;line-height:1.5}
+.dock{padding:5px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+.dock .bar{margin-bottom:4px}
+.dock .bar input[type=range]{height:22px}
+.dock .ctl button{padding:9px 0}
 </style>
 <p class="maker">カボスspot用制作物</p>
 <header class="hero"><div class="in">
-  <p class="eye">首里城正殿完成記念 囲碁フェスティバル　参加記念</p>
+  <p class="eye">首里城正殿完成記念 囲碁フェスティバル 参加記念</p>
   <p class="who">本因坊道策 × ペーチン・ハマヒガ</p>
   <h1><b>名局</b>ならべ</h1>
   <p class="rule">1682年 四子局 白14目勝ち</p>
@@ -195,7 +223,6 @@ button{border-bottom-width:1px;border-radius:8px}
   </svg>
 </div></header>
 <div class="wrap">
-  <p class="about">首里城正殿完成記念 囲碁フェスティバルで大盤解説された一局を、あとから並べ直せる記念ページです。1682年、琉球のペーチン・ハマヒガ（親雲上濱比賀）が本因坊道策に四子で挑み、道策が14目勝ちと伝わります。<small>（出典：<a href="https://ja.wikipedia.org/wiki/%E6%9C%AC%E5%9B%A0%E5%9D%8A%E9%81%93%E7%AD%96" style="color:inherit">Wikipedia「本因坊道策」</a>）</small></p>
   <div class="boardbox"><svg id="board" viewBox="0 0 600 600" role="img" aria-label="碁盤"></svg></div>
 
   <section class="stat"><div id="info-top"></div>
@@ -213,6 +240,7 @@ button{border-bottom-width:1px;border-radius:8px}
   </div>
 
   <div class="panel on" id="p-omoide">
+  <p class="about" style="margin:0 0 10px">首里城正殿完成記念 囲碁フェスティバルで大盤解説された一局を、あとから並べ直せる記念ページです。1682年、琉球のペーチン・ハマヒガ（親雲上濱比賀）が本因坊道策に四子で挑み、道策が14目勝ちと伝わります。<small>（出典：<a href="https://ja.wikipedia.org/wiki/%E6%9C%AC%E5%9B%A0%E5%9D%8A%E9%81%93%E7%AD%96" style="color:inherit">Wikipedia「本因坊道策」</a>）</small></p>
     <div class="fest">
       <h2 class="sec">大会のこと</h2>
       <dl>
@@ -332,7 +360,7 @@ function render(){
     const vd=!W?"":c===2?'<span class="vd v2">大きな損</span>':c===1?'<span class="vd v1">損</span>':same?'<span class="vd vg">AIと同じ手</span>':'<span class="vd v0">ふつう</span>';
     top=`<div class="top"><h2><span class="dot ${cur[2]}"></span>${col}${cur[0]}<small>${cur[1]}</small></h2>${vd}</div>`;
     if(W){const p=lossPt(k),l=lossOf(k);
-      h+=`<div class="cells"><div><span>形勢</span><b>${lead(W.s[k])}</b></div><div class="c${c}"><span>この手の損得</span><b>${p>0.05?"−":p<-0.05?"+":"±"}${Math.abs(p).toFixed(1)}目</b><i>勝率 ${l>0.0005?"−":l<-0.0005?"+":"±"}${pct(Math.abs(l))}</i></div><div><span>AIの推奨</span><b>${same?"同じ手":(bp&&bp!=="pass"?bp:"—")}</b>${!same&&c>=1?"<i>盤上の「AI」印</i>":""}</div></div>`}
+      h+=`<div class="cells"><div><span>形勢（リード）</span><b>${leadS(W.s[k])}</b></div><div class="c${c}"><span>この手の損得</span><b>${p>0.05?"−":p<-0.05?"+":"±"}${Math.abs(p).toFixed(1)}目</b><i>勝率 ${l>0.0005?"−":l<-0.0005?"+":"±"}${pct(Math.abs(l))}</i></div><div><span>AIの推奨</span><b>${same?"同じ手":(bp&&bp!=="pass"?bp:"—")}</b>${!same&&c>=1?"<i>盤上の「AI」印</i>":""}</div></div>`}
     const hot=cur[5].filter(t=>/取り|アタリ|再着手/.test(t)).map(t=>`<span class="chip hot">${t}</span>`).join("");
     if(cur[4]||hot)h+=`<p class="note">${hot}${cur[4]||""}</p>`;
     if(bc+wc)h+=`<p class="cap">ここまでに取った石　黒 ${bc}子・白 ${wc}子</p>`;
@@ -354,6 +382,7 @@ function lossPt(i){ // 同じく失った目数
 function lossCls(i){if(!W||i<1)return 0;const l=lossOf(i),p=lossPt(i);return (l>=.10||p>=6)?2:(l>=.04||p>=3)?1:0}
 const KEYS=W?mv.map(m=>m[0]).filter(i=>lossCls(i)>=1):[];
 const REV=W?(()=>{for(let i=1;i<W.b.length;i++)if(W.b[i-1]>=.5&&W.b[i]<.5)return i;return 0})():0;
+function leadS(v){return (v>=0?"黒 ":"白 ")+Math.abs(v).toFixed(1)+"目"}
 function lead(v){return (v>=0?"黒":"白")+Math.abs(v).toFixed(1)+"目リード"}
 function aiLine(k){
   if(!W||k<1)return "";const c=lossCls(k),m=mv[k-1],bp=W.best&&W.best[k];
@@ -466,7 +495,7 @@ addEventListener("keydown",e=>{
 });
 
 // 自動更新：GitHub Pagesで開いている人向け。version.json と APP_VERSION が違えば再読み込みする（起動時・5分ごと・画面に戻った時）
-const APP_VERSION="k8";
+const APP_VERSION="k9";
 try{const k0=sessionStorage.getItem("kifu1682k");if(k0!==null){sessionStorage.removeItem("kifu1682k");st.k=Math.max(0,Math.min(241,+k0||0))}}catch(e){}
 async function checkUpdate(){
   if(!/github\.io$/.test(location.hostname))return;
