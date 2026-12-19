@@ -4,19 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>古碁 総譜ビューア｜1682年 本因坊道策の対局</title>
-<meta property="og:title" content="天和二年 総譜ならべ｜道策と琉球の名手の四子局">
-<meta property="og:description" content="1682年、琉球の親雲上濱比賀が名人・本因坊道策に四子で挑んだ一局を、AIの形勢グラフつきで1手ずつ並べられます。">
+<meta property="og:title" content="名局ならべ｜本因坊道策 × ペーチン・ハマヒガ">
+<meta property="og:description" content="首里城正殿完成記念 囲碁フェスティバルで大盤解説された1682年の四子局を、AIの形勢グラフつきで並べ直せる参加記念ページ（非公式）。">
 <meta property="og:image" content="https://karupasu0920.github.io/baka-recipe-match-game/dosaku-kifu/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="1682年（天和2年）に琉球の親雲上濱比賀が本因坊道策に四子で挑んだ囲碁の総譜（241手）を、1手ずつ再生できるビューア。首里城の朱と金の配色で、AIによる目数差と勝率のグラフ、損の大きい手の色分け、AIの推奨手、手ごとのメモがある。棋譜並べ、古碁の解説、形勢グラフつき碁盤アプリに近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* 首里城の配色：朱漆・金・赤瓦・琉球石灰岩。上に朱の扁額、下に石垣色の地。1カラム、盤が主役 */
-:root{--bg:#ece7dc;--fg:#2a1b17;--sub:#75655c;--card:#fbf8f1;--line:#d9cfbd;--shu:#b3261e;--shu2:#8e1b16;--kin:#c9a02c;--btn:#f1eadb;--bad:#c0392b;--mid:#d08a1e;--ok:#2f7d4f;
+/* 大会チラシに合わせた世界観：生成りの紙・朱の題字・紺の帯（青海波）・金の雲・ハイビスカス。1カラム、盤が主役。昼の一枚絵なので単一テーマ */
+:root{color-scheme:light;--bg:#f7f1e3;--fg:#1f1a17;--sub:#6f6557;--card:#fffdf7;--line:#e2d6bd;--shu:#c22a1f;--shu2:#941c15;--kon:#1c2a4a;--kin:#c9a24a;--btn:#f3ead6;--bad:#c22a1f;--mid:#d08a1e;--ok:#2f7d4f;
 --disp:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#170f0d;--fg:#f1e6d6;--sub:#b3a08f;--card:#231815;--line:#43302a;--shu:#c8362c;--shu2:#7d1712;--kin:#dcb64a;--btn:#2e201c;--bad:#ef6b5c;--mid:#e3a43c;--ok:#5fbf86}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#170f0d;--fg:#f1e6d6;--sub:#b3a08f;--card:#231815;--line:#43302a;--shu:#c8362c;--shu2:#7d1712;--kin:#dcb64a;--btn:#2e201c;--bad:#ef6b5c;--mid:#e3a43c;--ok:#5fbf86}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--body)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,19 +22,27 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--body)}
 </head>
 <body>
 <style>
-.hero{background:linear-gradient(180deg,var(--shu),var(--shu2));color:#fff6e6;border-bottom:4px solid var(--kin);position:relative;overflow:hidden}
-.hero .in{max-width:620px;margin:0 auto;padding:14px 16px 12px;position:relative}
-.hero svg{position:absolute;right:6px;bottom:0;width:190px;height:auto;opacity:.26}
-.hero .eye{font-size:11.5px;letter-spacing:.18em;color:#f3d98a;margin:0}
-.hero h1{font:800 22px/1.3 var(--disp);margin:2px 0 4px;text-wrap:balance}
-.hero .meta{font-size:12.5px;margin:0;color:#ffe9d2}
-.hero .meta b{color:#fff;border-bottom:1px solid var(--kin)}
+.hero{background:linear-gradient(180deg,#b9d9ef 0%,#e6f0f1 48%,#f7f1e3 100%);position:relative;overflow:hidden;border-bottom:5px solid var(--kon)}
+.hero .in{max-width:620px;margin:0 auto;padding:14px 16px 0;position:relative;min-height:268px}
+.hero .eye{font:600 11.5px/1.5 var(--disp);letter-spacing:.12em;color:var(--kon);margin:0;display:flex;align-items:center;gap:6px}
+.hero .who{font:800 17px/1.4 var(--disp);color:var(--shu);margin:8px 0 0;letter-spacing:.04em}
+.hero h1{font:800 46px/1.1 var(--disp);margin:0;color:var(--kon);letter-spacing:.02em}
+.hero h1 b{color:var(--shu);font-size:1.18em}
+.hero .rule{font:600 12.5px/1.4 var(--disp);color:var(--kon);margin:6px 0 0;display:flex;align-items:center;gap:8px;max-width:270px}
+.hero .rule::before,.hero .rule::after{content:"";flex:1;height:1px;background:var(--kon)}
+.hero .ishi{display:flex;gap:6px;margin:8px 0 0}.hero .ishi i{width:13px;height:13px;border-radius:50%;background:#16110f;border:1.5px solid #16110f}.hero .ishi i.w{background:#fff}
+.hero .tate{position:absolute;right:14px;top:44px;writing-mode:vertical-rl;font:800 19px/1.5 var(--disp);color:var(--kon);letter-spacing:.14em;margin:0;text-shadow:0 0 6px #fff,0 0 2px #fff}
+.hero .castle{display:block;width:min(100%,400px);height:auto;margin:10px 0 0 -6px}
+.hero .hana{position:absolute;right:-14px;bottom:-12px;width:132px;height:auto}
+.hero .kumo{position:absolute;left:-10px;bottom:6px;width:120px;height:auto;opacity:.9}
+.sec{font:800 15px/1.3 var(--disp);color:var(--shu);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.sec::before,.hero .eye::before{content:"";width:15px;height:15px;flex:none;background:radial-gradient(circle,#fff 0 18%,transparent 20%),conic-gradient(from 0deg,var(--kin) 0 100%);border-radius:50%;-webkit-mask:radial-gradient(circle at 50% 18%,#000 0 26%,transparent 27%),radial-gradient(circle at 82% 40%,#000 0 26%,transparent 27%),radial-gradient(circle at 70% 78%,#000 0 26%,transparent 27%),radial-gradient(circle at 30% 78%,#000 0 26%,transparent 27%),radial-gradient(circle at 18% 40%,#000 0 26%,transparent 27%),radial-gradient(circle,#000 0 22%,transparent 23%);mask:radial-gradient(circle at 50% 18%,#000 0 26%,transparent 27%),radial-gradient(circle at 82% 40%,#000 0 26%,transparent 27%),radial-gradient(circle at 70% 78%,#000 0 26%,transparent 27%),radial-gradient(circle at 30% 78%,#000 0 26%,transparent 27%),radial-gradient(circle at 18% 40%,#000 0 26%,transparent 27%),radial-gradient(circle,#000 0 22%,transparent 23%)}
 .wrap{max-width:620px;margin:0 auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:10px}
-.boardbox{background:var(--shu2);border:2px solid var(--kin);border-radius:6px;padding:5px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.boardbox{background:var(--kon);border:2px solid var(--kin);border-radius:6px;padding:5px;box-shadow:0 3px 10px rgba(28,42,74,.25)}
 #board{width:100%;height:auto;display:block;touch-action:manipulation;border-radius:3px}
 #board{cursor:pointer}
 .wr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.wr h2{font:600 13px/1 var(--disp);margin:0 0 8px;color:var(--sub);letter-spacing:.08em;display:flex;justify-content:space-between;align-items:baseline}
+.wr h2{font:800 15px/1 var(--disp);margin:0 0 8px;color:var(--shu);display:flex;justify-content:space-between;align-items:baseline}
 .wr h2 span{font:12px var(--body);letter-spacing:0}
 .wrbar{display:flex;height:30px;border-radius:5px;overflow:hidden;border:1px solid #1c1411;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
 .wrbar .b{background:#161210;color:#fff;display:flex;align-items:center;padding-left:8px;white-space:nowrap;transition:width .25s}
@@ -58,7 +64,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 button.on{background:var(--shu);border-color:var(--shu2);color:#fff}
 .row2{display:flex;gap:6px;flex-wrap:wrap}
 .row2 button{padding:7px 10px;font-size:13px}
-.info{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--shu);border-radius:8px;padding:12px 14px}
+.info{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--kon);border-radius:8px;padding:12px 14px}
 .info h2{font:800 17px/1.3 var(--disp);margin:0 0 6px;display:flex;align-items:center;gap:8px}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #333;flex:none}
 .dot.B{background:#111}.dot.W{background:#fff}
@@ -67,7 +73,7 @@ button.on{background:var(--shu);border-color:var(--shu2);color:#fff}
 .chip.hot{background:var(--shu);border-color:var(--shu);color:#fff}
 .note{margin:0}
 .dim{color:var(--sub);font-size:13px}
-.tabs{display:flex;gap:0;border-bottom:2px solid var(--shu);margin-top:6px;overflow-x:auto}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--kon);margin-top:6px;overflow-x:auto}
 .tabs button{flex:1;white-space:nowrap;padding:8px 6px;font-size:13.5px;border-radius:7px 7px 0 0;border-bottom:0;background:transparent;border-color:transparent;color:var(--sub)}
 .tabs button.on{background:var(--shu);color:#fff}
 .panel{display:none}.panel.on{display:block}
@@ -92,12 +98,13 @@ textarea{width:100%;min-height:96px;font:inherit;color:var(--fg);background:var(
 .wrap{padding-bottom:110px}
 .about{margin:0;font-size:13.5px;line-height:1.7}
 .about small{color:var(--sub)}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:3px solid var(--kin);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--kon);border-top:3px solid var(--kin);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.18)}
 .dock .ctl{max-width:596px;margin:0 auto;grid-template-columns:1fr 1fr 1.6fr 1.6fr 1fr 1fr}
-.dock .ctl button{padding:12px 0;font-size:16px}
+.dock .ctl button{padding:12px 0;font-size:16px;background:#2b3b62;border-color:#111b33;color:#f7f1e3}
+.dock .ctl button.main{background:var(--shu);border-color:var(--shu2);color:#fff}
 .jump{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px}
 .jump button{padding:8px 4px;font-size:13px}
-.jump .key{background:var(--kin);border-color:#8f6f12;color:#201505;font-weight:700}
+.jump .key{background:var(--kon);border-color:#0f1930;color:#f7e9c2;font-weight:700}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{border:0;border-radius:0;padding:4px 10px;font:12px var(--body);background:transparent;color:var(--sub)}
 .seg button.on{background:var(--shu);color:#fff}
@@ -105,15 +112,46 @@ textarea{width:100%;min-height:96px;font:inherit;color:var(--fg);background:var(
 .ai.l2{border-left:4px solid var(--bad)}.ai.l1{border-left:4px solid var(--mid)}.ai.l0{border-left:4px solid var(--line)}
 details.chk{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:8px}
 details.chk summary{cursor:pointer;font-size:13.5px;color:var(--sub)}
+.fest{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.fest dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13.5px}
+.fest dt{color:var(--kon);font-weight:700;white-space:nowrap}.fest dd{margin:0}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--sub);margin-bottom:8px}
+.fld input,.fld select{font:15px var(--body);color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px;width:100%;min-width:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rnd{display:grid;grid-template-columns:54px 1fr 84px;gap:6px;align-items:center;margin-bottom:6px;font-size:13.5px}
+.rnd b{font-family:var(--disp);color:var(--kon)}
+.rnd input,.rnd select{font:15px var(--body);color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px;width:100%;min-width:0}
+.score{font:800 20px/1.3 var(--disp);color:var(--shu);margin:4px 0 0}
+.foot{background:var(--kon);background-image:radial-gradient(circle at 50% 100%,transparent 0 9px,rgba(255,255,255,.09) 9px 10px,transparent 10px 14px,rgba(255,255,255,.09) 14px 15px,transparent 15px);background-size:30px 15px;color:#e9dfc6;font-size:12px;line-height:1.7;padding:16px 16px 120px;margin-top:8px}
+.foot p{max-width:588px;margin:0 auto}
+.wrap{padding-bottom:16px}
 </style>
 <header class="hero"><div class="in">
-  <svg viewBox="0 0 200 90" aria-hidden="true" fill="#fff"><path d="M4 90V78h192v12zM18 78V60h164v18zM8 60q46-6 62-22h60q16 16 62 22zM70 38q14-4 30-22q16 18 30 22zM97 16h6V6h-6z"/></svg>
-  <p class="eye">琉球の名手、名人道策に挑む</p>
-  <h1>天和二年 総譜ならべ</h1>
-  <p class="meta">1682年（天和2年4月17日）／四子局／<b>白14目勝ち</b><br>黒 親雲上濱比賀　白 本因坊道策</p>
+  <p class="eye">首里城正殿完成記念 囲碁フェスティバル　参加記念</p>
+  <p class="who">本因坊道策 × ペーチン・ハマヒガ</p>
+  <h1><b>名局</b>ならべ</h1>
+  <p class="rule">1682年 四子局 白14目勝ち</p>
+  <p class="ishi" aria-hidden="true"><i></i><i class="w"></i><i></i></p>
+  <p class="tate">琉球の一手、<br>名人に挑む。</p>
+  <svg class="castle" viewBox="0 0 360 150" aria-hidden="true">
+    <rect x="14" y="130" width="332" height="20" fill="#b8ab93"/><path d="M150 150l8-20h44l8 20z" fill="#d3c8b2"/>
+    <rect x="40" y="100" width="280" height="30" fill="#c22a1f"/>
+    <g stroke="#941c15" stroke-width="3"><path d="M58 100v30M84 100v30M110 100v30M136 100v30M224 100v30M250 100v30M276 100v30M302 100v30"/></g>
+    <rect x="160" y="108" width="40" height="22" fill="#6e1410"/>
+    <path d="M16 102q46-6 64-22h200q18 16 64 22z" fill="#a8361f"/><path d="M16 102q46-6 64-22h200q18 16 64 22" fill="none" stroke="#c9a24a" stroke-width="2"/>
+    <rect x="84" y="62" width="192" height="18" fill="#c22a1f"/><g stroke="#941c15" stroke-width="3"><path d="M104 62v18M130 62v18M230 62v18M256 62v18"/></g>
+    <path d="M60 64q44-6 62-24h116q18 18 62 24z" fill="#a8361f"/><path d="M60 64q44-6 62-24h116q18 18 62 24" fill="none" stroke="#c9a24a" stroke-width="2"/>
+    <path d="M132 102q48-50 96 0z" fill="#941c15" stroke="#c9a24a" stroke-width="2.5"/><circle cx="180" cy="86" r="6" fill="#c9a24a"/>
+    <path d="M122 40h116" stroke="#941c15" stroke-width="4"/><circle cx="122" cy="38" r="4" fill="#c9a24a"/><circle cx="238" cy="38" r="4" fill="#c9a24a"/>
+  </svg>
+  <svg class="kumo" viewBox="0 0 120 40" aria-hidden="true" fill="none" stroke="#c9a24a" stroke-width="2.2" stroke-linecap="round"><path d="M4 30h70M20 22h60q10 0 10-7t-10-7q-8 0-8 6t6 5M40 36h64"/></svg>
+  <svg class="hana" viewBox="0 0 130 120" aria-hidden="true">
+    <g transform="translate(78 66)"><g fill="#d8291f"><ellipse rx="20" ry="30" transform="rotate(0) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(72) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(144) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(216) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(288) translate(0 -26)"/></g><circle r="9" fill="#8e1410"/><path d="M0 0l22 -30" stroke="#f2c230" stroke-width="4" stroke-linecap="round"/><circle cx="23" cy="-32" r="5" fill="#f2c230"/></g>
+    <g transform="translate(26 92) scale(.55)"><g fill="#e2392c"><ellipse rx="20" ry="30" transform="rotate(20) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(92) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(164) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(236) translate(0 -26)"/><ellipse rx="20" ry="30" transform="rotate(308) translate(0 -26)"/></g><circle r="9" fill="#8e1410"/></g>
+  </svg>
 </div></header>
 <div class="wrap">
-  <p class="about">1682年、琉球から江戸幕府への使節団に加わっていた琉球第一の打ち手・親雲上濱比賀（ペーチン・ハマヒカ）が、名人・本因坊道策に四子で挑んだ一局です。道策が14目勝ち、もう一局は濱比賀が2目勝ったと伝わります。<small>（出典：<a href="https://ja.wikipedia.org/wiki/%E6%9C%AC%E5%9B%A0%E5%9D%8A%E9%81%93%E7%AD%96" style="color:inherit">Wikipedia「本因坊道策」</a>。名前の表記は濱比賀・浜比嘉など資料により異なります）</small></p>
+  <p class="about">2026年12月19日の「首里城正殿完成記念 囲碁フェスティバル」で大盤解説された一局を、あとから並べ直せる記念ページです。1682年、琉球から江戸への使節団に加わっていた琉球第一の打ち手ペーチン・ハマヒガ（親雲上濱比賀）が、名人・本因坊道策に四子で挑みました。道策が14目勝ち、もう一局はハマヒガが2目勝ったと伝わります。<small>（対局の経緯の出典：<a href="https://ja.wikipedia.org/wiki/%E6%9C%AC%E5%9B%A0%E5%9D%8A%E9%81%93%E7%AD%96" style="color:inherit">Wikipedia「本因坊道策」</a>。名前の表記・読みは資料により異なります）</small></p>
   <div class="boardbox"><svg id="board" viewBox="0 0 600 600" role="img" aria-label="碁盤"></svg></div>
 
   <div class="bar">
@@ -132,13 +170,44 @@ details.chk summary{cursor:pointer;font-size:13.5px;color:var(--sub)}
   <div class="wr" id="wr"></div>
 
   <div class="tabs" id="tabs">
-    <button data-t="flow" class="on">流れ</button>
+    <button data-t="omoide" class="on">思い出</button>
+    <button data-t="flow">流れ</button>
     <button data-t="scene">場面</button>
     <button data-t="list">棋譜表</button>
-    <button data-t="memo">メモ</button>
+    <button data-t="memo">手のメモ</button>
   </div>
 
-  <div class="panel on" id="p-flow"></div>
+  <div class="panel on" id="p-omoide">
+    <div class="fest">
+      <h2 class="sec">大会のこと</h2>
+      <dl>
+        <dt>日時</dt><dd>令和8年（2026年）12月19日（土）受付9:30〜 閉会17:30</dd>
+        <dt>会場</dt><dd>首里城公園 レビューホール（首里杜館内）</dd>
+        <dt>午前</dt><dd>プロ棋士特別大盤解説「ペーチン・ハマヒガと本因坊道策の名局」、沖縄囲碁文化ミニ講座</dd>
+        <dt>午後</dt><dd>首里城正殿完成記念囲碁大会（3名1組の団体戦・3回戦）</dd>
+        <dt>ゲスト</dt><dd>下地玄昭八段、知念かおり六段</dd>
+      </dl>
+      <p class="dim" style="margin:8px 0 0;font-size:11.5px">大会のチラシとプログラム冊子の記載によります。</p>
+    </div>
+    <div class="fest">
+      <h2 class="sec">わたしたちの記録</h2>
+      <p style="margin:0 0 8px;font-size:13.5px"><b style="color:var(--kon)">ハンデクラスC組</b>（6チーム）・29番で出場</p>
+      <label class="fld">チーム名<input id="f-team" type="text" autocomplete="off"></label>
+      <div class="g3">
+        <label class="fld">1人目<input id="f-m1" type="text" autocomplete="off"></label>
+        <label class="fld">2人目<input id="f-m2" type="text" autocomplete="off"></label>
+        <label class="fld">3人目<input id="f-m3" type="text" autocomplete="off"></label>
+      </div>
+      <div class="rnd"><b>1回戦</b><input id="f-o1" type="text" placeholder="相手チーム" aria-label="1回戦の相手"><select id="f-r1" aria-label="1回戦の結果"><option value="">結果</option><option>勝ち</option><option>負け</option></select></div>
+      <div class="rnd"><b>2回戦</b><input id="f-o2" type="text" placeholder="相手チーム" aria-label="2回戦の相手"><select id="f-r2" aria-label="2回戦の結果"><option value="">結果</option><option>勝ち</option><option>負け</option></select></div>
+      <div class="rnd"><b>3回戦</b><input id="f-o3" type="text" placeholder="相手チーム" aria-label="3回戦の相手"><select id="f-r3" aria-label="3回戦の結果"><option value="">結果</option><option>勝ち</option><option>負け</option></select></div>
+      <p class="score" id="f-score"></p>
+      <label class="fld" style="margin-top:8px">ひとこと<textarea id="f-note" placeholder="この日の思い出"></textarea></label>
+      <div class="row2"><button id="f-copy">記録をコピー</button></div>
+      <p class="dim" style="margin:8px 0 0;font-size:11.5px">入力した内容はこの端末のブラウザだけに保存されます。ほかの人には見えません。</p>
+    </div>
+  </div>
+  <div class="panel" id="p-flow"></div>
   <div class="panel" id="p-scene"></div>
   <div class="panel" id="p-list"><p class="dim" style="margin-top:0">タップでその手まで進みます。黒い枠は黒番、上の色線はAIが損と見た手です。</p><div class="grid" id="grid"></div></div>
   <div class="panel" id="p-memo">
@@ -168,6 +237,7 @@ details.chk summary{cursor:pointer;font-size:13.5px;color:var(--sub)}
     <button id="b-p10" aria-label="10手進む">+10</button>
     <button id="b-end" aria-label="最後">⏭</button>
 </div></nav>
+<footer class="foot"><p>大会に参加した個人が作った記念ページです。主催者の公式ページではありません。棋譜は書籍の総譜を目で読み取ったもので、AIの形勢は目安です。</p></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -176,7 +246,8 @@ const COLS="ABCDEFGHJKLMNOPQRST", NB=19, CELL=30, M=30;
 const W=DATA.wr||null;
 const mv=DATA.moves, HAND=["D4","Q4","D16","Q16"];
 const $=id=>document.getElementById(id);
-const st={k:0,tab:"flow",numMode:1,spd:1,memos:{},cm:"s"};
+const FEST0={team:"新宿囲碁サロンA",m2:"あゆか"};
+const st={fest:{},k:0,tab:"omoide",numMode:1,spd:1,memos:{},cm:"s"};
 const NUMMODES=["最新のみ","直近10手","すべて","なし"], SPDS=[["ゆっくり",1600],["ふつう",900],["はやい",350]];
 let timer=null;
 function pt(p){return [COLS.indexOf(p[0]),parseInt(p.slice(1))-1]}
@@ -238,7 +309,7 @@ function render(){
   document.querySelectorAll(".phase").forEach(e=>{e.classList.toggle("cur",k>=+e.dataset.a&&k<=+e.dataset.b)});
   document.querySelectorAll("#grid button").forEach(e=>e.classList.toggle("cur",+e.dataset.n===k));
   memoShow();
-  try{self.claude?.hot?.snapshot(()=>({k:st.k,tab:st.tab,memos:st.memos,numMode:st.numMode,spd:st.spd,cm:st.cm}))}catch(e){}
+  try{self.claude?.hot?.snapshot(()=>({k:st.k,tab:st.tab,memos:st.memos,numMode:st.numMode,spd:st.spd,cm:st.cm,fest:st.fest}))}catch(e){}
 }
 function pct(v){return (v*100).toFixed(1)+"%"}
 function lossOf(i){ // i手目を打った側が失った勝率（0〜1）。プラスが損
@@ -313,7 +384,24 @@ function memoShow(){
   if(document.activeElement!==ta)ta.value=st.memos[key]||"";
 }
 function saveMemos(){try{localStorage.setItem("kifu1682memos",JSON.stringify(st.memos))}catch(e){}}
+const FIDS=["team","m1","m2","m3","o1","o2","o3","r1","r2","r3","note"];
+function festScore(){const r=["r1","r2","r3"].map(i=>st.fest[i]||""),w=r.filter(x=>x==="勝ち").length,l=r.filter(x=>x==="負け").length;
+  $("f-score").textContent=(w+l)?`チーム成績　${w}勝${l}敗`:""}
+function festInit(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem("kifu1682fest")||"null")}catch(e){}
+  st.fest=Object.assign({},saved||FEST0,st.fest);
+  for(const i of FIDS){const e=$("f-"+i);e.value=st.fest[i]||"";e.addEventListener("input",()=>{if(e.value)st.fest[i]=e.value;else delete st.fest[i];try{localStorage.setItem("kifu1682fest",JSON.stringify(st.fest))}catch(x){}festScore();
+    try{self.claude?.hot?.snapshot(()=>({k:st.k,tab:st.tab,memos:st.memos,numMode:st.numMode,spd:st.spd,cm:st.cm,fest:st.fest}))}catch(x){}})}
+  festScore();
+  $("f-copy").onclick=async()=>{const f=st.fest,L=[];
+    L.push("首里城正殿完成記念 囲碁フェスティバル（2026年12月19日）");if(f.team)L.push("チーム："+f.team);
+    const m=[f.m1,f.m2,f.m3].filter(Boolean);if(m.length)L.push("メンバー："+m.join("、"));
+    [1,2,3].forEach(n=>{if(f["o"+n]||f["r"+n])L.push(`${n}回戦：${f["o"+n]||""} ${f["r"+n]||""}`.trim())});
+    if($("f-score").textContent)L.push($("f-score").textContent);if(f.note)L.push(f.note);
+    try{await navigator.clipboard.writeText(L.join("\n"));toast("コピーしました")}catch(e){toast("コピーできませんでした")}};
+}
 function build(){
+  festInit();
   $("p-flow").innerHTML=DATA.phases.map(p=>`<div class="phase" data-a="${p[0]}" data-b="${p[1]}"><h3>${p[0]}〜${p[1]}手　${p[2]}</h3><p>${p[3]}</p><p class="dim" style="font-size:12px">この区間で多い場所：${p[4]}</p></div>`).join("")+`<p class="dim">場所の流れの要約で、手の良し悪しの評価ではありません。タップでその区間の最初へ進みます。</p>`;
   document.querySelectorAll(".phase").forEach(e=>e.onclick=()=>{stop();go(+e.dataset.a)});
   $("p-scene").innerHTML=DATA.scenes.map(s=>`<button class="scene" data-n="${s[0]}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join("");
@@ -329,7 +417,7 @@ function tab(t){
 }
 function start(d){
   try{const s=JSON.parse(localStorage.getItem("kifu1682memos")||"{}");Object.assign(st.memos,s)}catch(e){}
-  if(d&&typeof d.k==="number"){st.k=d.k;st.tab=d.tab||"flow";st.numMode=d.numMode??1;st.spd=d.spd??1;st.cm=d.cm==="w"?"w":"s";if(st.tab==="chk")st.tab="flow";Object.assign(st.memos,d.memos||{})}
+  if(d&&typeof d.k==="number"){st.k=d.k;st.tab=d.tab||"omoide";Object.assign(st.fest,d.fest||{});st.numMode=d.numMode??1;st.spd=d.spd??1;st.cm=d.cm==="w"?"w":"s";if(st.tab==="chk")st.tab="omoide";Object.assign(st.memos,d.memos||{})}
   build();
   $("b-num").textContent="数字："+NUMMODES[st.numMode];$("b-spd").textContent="速さ："+SPDS[st.spd][0];
   tab(st.tab);render();
@@ -360,11 +448,11 @@ addEventListener("keydown",e=>{
 });
 
 // 自動更新：GitHub Pagesで開いている人向け。version.json と APP_VERSION が違えば再読み込みする（起動時・5分ごと・画面に戻った時）
-const APP_VERSION="k3";
+const APP_VERSION="k4";
 try{const k0=sessionStorage.getItem("kifu1682k");if(k0!==null){sessionStorage.removeItem("kifu1682k");st.k=Math.max(0,Math.min(241,+k0||0))}}catch(e){}
 async function checkUpdate(){
   if(!/github\.io$/.test(location.hostname))return;
-  if(document.activeElement&&document.activeElement.id==="memo")return;
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.type!=="range")return;
   try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
     if(j.version&&j.version!==APP_VERSION){try{sessionStorage.setItem("kifu1682k",st.k)}catch(e){}
       location.replace(location.pathname+"?v="+Date.now())}}catch(e){}
