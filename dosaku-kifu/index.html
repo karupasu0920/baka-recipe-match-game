@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>古碁 総譜ビューア｜1682年 本因坊道策の対局</title>
+<meta name="claude:search" content="1682年（天和2年）の古い囲碁の総譜（241手）を1手ずつ再生できるビューア。石の取り合いや場面ごとの注記を見ながら並べられ、手ごとに自分のメモも残せる。碁盤アプリ、棋譜並べ、古碁の解説ツールに近い。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* 首里城の配色：朱漆・金・赤瓦・琉球石灰岩。上に朱の扁額、下に石垣色の地。1カラム、盤が主役 */
+:root{--bg:#ece7dc;--fg:#2a1b17;--sub:#75655c;--card:#fbf8f1;--line:#d9cfbd;--shu:#b3261e;--shu2:#8e1b16;--kin:#c9a02c;--btn:#f1eadb;--bad:#c0392b;--mid:#d08a1e;--ok:#2f7d4f;
+--disp:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#170f0d;--fg:#f1e6d6;--sub:#b3a08f;--card:#231815;--line:#43302a;--shu:#c8362c;--shu2:#7d1712;--kin:#dcb64a;--btn:#2e201c;--bad:#ef6b5c;--mid:#e3a43c;--ok:#5fbf86}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#170f0d;--fg:#f1e6d6;--sub:#b3a08f;--card:#231815;--line:#43302a;--shu:#c8362c;--shu2:#7d1712;--kin:#dcb64a;--btn:#2e201c;--bad:#ef6b5c;--mid:#e3a43c;--ok:#5fbf86}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:linear-gradient(180deg,var(--shu),var(--shu2));color:#fff6e6;border-bottom:4px solid var(--kin);position:relative;overflow:hidden}
+.hero .in{max-width:620px;margin:0 auto;padding:14px 16px 12px;position:relative}
+.hero svg{position:absolute;right:6px;bottom:0;width:190px;height:auto;opacity:.26}
+.hero .eye{font-size:11.5px;letter-spacing:.18em;color:#f3d98a;margin:0}
+.hero h1{font:800 22px/1.3 var(--disp);margin:2px 0 4px;text-wrap:balance}
+.hero .meta{font-size:12.5px;margin:0;color:#ffe9d2}
+.hero .meta b{color:#fff;border-bottom:1px solid var(--kin)}
+.wrap{max-width:620px;margin:0 auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:10px}
+.boardbox{background:var(--shu2);border:2px solid var(--kin);border-radius:6px;padding:5px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#board{width:100%;height:auto;display:block;touch-action:manipulation;border-radius:3px}
+.stone{cursor:pointer}
+.wr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.wr h2{font:600 13px/1 var(--disp);margin:0 0 8px;color:var(--sub);letter-spacing:.08em;display:flex;justify-content:space-between;align-items:baseline}
+.wr h2 span{font:12px var(--body);letter-spacing:0}
+.wrbar{display:flex;height:30px;border-radius:5px;overflow:hidden;border:1px solid #1c1411;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+.wrbar .b{background:#161210;color:#fff;display:flex;align-items:center;padding-left:8px;white-space:nowrap;transition:width .25s}
+.wrbar .w{background:#f8f4ea;color:#161210;flex:1;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;white-space:nowrap}
+.wrsub{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:6px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sw{font-weight:700;padding:0 7px;border-radius:99px;color:#fff}
+.sw.s0{background:var(--sub)}.sw.s1{background:var(--mid)}.sw.s2{background:var(--bad)}.sw.g{background:var(--ok)}
+#wrchart{width:100%;height:auto;display:block;margin-top:8px;cursor:pointer;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--sub);margin-top:4px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bar{display:flex;align-items:center;gap:8px}
+.bar input[type=range]{flex:1;min-width:0;accent-color:var(--shu)}
+.pos{font-variant-numeric:tabular-nums;min-width:68px;text-align:right;font-size:13px;color:var(--sub)}
+.ctl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+button{font:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:10px 0;cursor:pointer}
+button:active{transform:translateY(1px)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.ctl .main{background:var(--shu);border-color:var(--shu2);color:#fff;font-weight:700}
+button.on{background:var(--shu);border-color:var(--shu2);color:#fff}
+.row2{display:flex;gap:6px;flex-wrap:wrap}
+.row2 button{padding:7px 10px;font-size:13px}
+.info{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--shu);border-radius:8px;padding:12px 14px}
+.info h2{font:800 17px/1.3 var(--disp);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #333;flex:none}
+.dot.B{background:#111}.dot.W{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.chip{font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--btn);border:1px solid var(--line);color:var(--sub)}
+.chip.hot{background:var(--shu);border-color:var(--shu);color:#fff}
+.note{margin:0}
+.dim{color:var(--sub);font-size:13px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--shu);margin-top:6px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;padding:8px 6px;font-size:13.5px;border-radius:7px 7px 0 0;border-bottom:0;background:transparent;border-color:transparent;color:var(--sub)}
+.tabs button.on{background:var(--shu);color:#fff}
+.panel{display:none}.panel.on{display:block}
+.phase{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0;cursor:pointer}
+.phase.cur{border-left-color:var(--kin);background:var(--card)}
+.phase h3{font:600 14.5px/1.4 var(--disp);margin:0}
+.phase p{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
+.scene{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;margin:5px 0;padding:9px 10px}
+.scene b{min-width:34px;color:var(--shu);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px}
+.grid button{padding:5px 0;font-size:12px;line-height:1.25;border-top:4px solid transparent}
+.grid button small{display:block;color:var(--sub);font-size:11px}
+.grid button.cur{outline:2px solid var(--kin)}
+.grid button.B{background:#2a2622;color:#eee}.grid button.B small{color:#bbb}
+.grid button.l1{border-top-color:var(--mid)}.grid button.l2{border-top-color:var(--bad)}
+textarea{width:100%;min-height:96px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+.ver{list-style:none;padding:0;margin:0}
+.ver li{padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.ok{color:var(--ok);font-weight:700;margin-right:6px}.ng{color:var(--mid);font-weight:700;margin-right:6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:7px 14px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<header class="hero"><div class="in">
+  <svg viewBox="0 0 200 90" aria-hidden="true" fill="#fff"><path d="M4 90V78h192v12zM18 78V60h164v18zM8 60q46-6 62-22h60q16 16 62 22zM70 38q14-4 30-22q16 18 30 22zM97 16h6V6h-6z"/></svg>
+  <p class="eye">古碁をならべる</p>
+  <h1>天和二年 総譜ならべ</h1>
+  <p class="meta">1682年（天和2年4月17日）／四子局／<b>白14目勝ち</b>／241手</p>
+</div></header>
+<div class="wrap">
+  <div class="boardbox"><svg id="board" viewBox="0 0 600 600" role="img" aria-label="碁盤"></svg></div>
+
+  <div class="wr" id="wr"></div>
+
+  <div class="bar">
+    <input id="slider" type="range" min="0" max="241" value="0" aria-label="手数">
+    <span class="pos" id="pos">0 / 241</span>
+  </div>
+  <div class="ctl">
+    <button id="b-start" aria-label="最初">⏮</button>
+    <button id="b-m10" aria-label="10手戻る">−10</button>
+    <button id="b-prev" class="main" aria-label="1手戻る">◀</button>
+    <button id="b-next" class="main" aria-label="1手進む">▶</button>
+    <button id="b-p10" aria-label="10手進む">+10</button>
+    <button id="b-end" aria-label="最後">⏭</button>
+  </div>
+  <div class="row2">
+    <button id="b-play">▶ 自動再生</button>
+    <button id="b-spd">速さ：ふつう</button>
+    <button id="b-num">数字：直近10手</button>
+    <button id="b-sgf">SGFをコピー</button>
+  </div>
+
+  <div class="info" id="info"></div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="flow" class="on">流れ</button>
+    <button data-t="scene">場面</button>
+    <button data-t="list">棋譜表</button>
+    <button data-t="memo">メモ</button>
+    <button data-t="chk">確認状況</button>
+  </div>
+
+  <div class="panel on" id="p-flow"></div>
+  <div class="panel" id="p-scene"></div>
+  <div class="panel" id="p-list"><p class="dim" style="margin-top:0">タップでその手まで進みます。黒い枠は黒番です。</p><div class="grid" id="grid"></div></div>
+  <div class="panel" id="p-memo">
+    <p class="dim" style="margin-top:0" id="memo-h"></p>
+    <textarea id="memo" placeholder="この手についてのメモ・解説を書けます（この端末のブラウザに保存）"></textarea>
+    <div class="row2" style="margin-top:6px"><button id="memo-copy">メモ全部をコピー</button></div>
+  </div>
+  <div class="panel" id="p-chk">
+    <ul class="ver">
+      <li><span class="ok">確認済</span>手順241手：画像から読み取り、碁のルールで検証しました（欠番・重複・打てない手なし）。</li>
+      <li><span class="ng">注意</span>石の位置は目視での読み取りです。ルール検証では、番号の読み違いは見つかりますが、1路のずれは見つからないことがあります。お手元の原本と見比べてください。</li>
+      <li><span class="ok">確認済</span>取り石：検証の計算結果は、黒が白6子、白が黒1子を取る形です。</li>
+      <li><span class="ok">確認済</span>日付と結果：画像下の印刷「1682年（天和2年4月17日）白14目勝ち」のとおりです。</li>
+      <li><span class="ng">未確認</span>置石4子：D4・Q4・D16・Q16の番号のない黒石と、白が奇数手を打つことからの判断です。印刷には書かれていません。</li>
+      <li><span class="ng">未確認</span>本因坊道策が白：見出しの「× 本因坊道策」と置碁の慣習からの推定です。黒の対局者名は画像が切れていて分かりません。</li>
+      <li><span class="ng">未確認</span>琉球との関係：この一局が琉球の打ち手との対局かどうかは、Web検索では裏づけを取れていません。首里城の配色はデザイン上のもので、史実の表示ではありません。</li>
+      <li><span class="ng">未確認</span>白14目勝ち：終局図に右辺中ほどなど打たれていない広い空間が残るため、棋譜だけからは地を数えて検算できません。</li>
+      <li><span class="ng">未実施</span>勝率：囲碁AIでの解析がまだ入っていません。表示の仕組みだけ用意してあります。</li>
+      <li><span class="ng">注意</span>「流れ」「場面」「注記」は、座標と取り石から機械的に作った説明です。棋士の意図や手の良し悪しの評価は含みません。</li>
+    </ul>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA={"wr":null,"moves":[[1,"C6","W",[],"置石D4に対し、小ゲイマの位置（C6）から打ち始める。",["3線","左上隅"]],[2,"G3","B",[],"黒は上辺の三線（G3）へ。",["3線","上辺"]],[3,"R6","W",[],"もう一つの置石Q4にも、同じ小ゲイマの位置（R6）から。",["3線","右上隅","前の手から遠い場所"]],[4,"N3","B",[],"右上寄りの上辺三線（N3）へ。",["3線","上辺"]],[5,"H3","W",[],"",["3線","上辺","接触"]],[6,"H4","B",[],"",["4線","上辺","前の手の隣","接触"]],[7,"M3","W",[],"",["3線","上辺","接触"]],[8,"M2","B",[],"",["2線","上辺","前の手の隣","接触"]],[9,"Q3","W",[],"",["3線","右上隅","接触"]],[10,"P4","B",[],"",["4線","右上隅","前の手の斜め"]],[11,"N2","W",[],"黒8（M2）の横、N2へ。",["2線","上辺","接触"]],[12,"O2","B",[],"相手の1子をアタリにする。",["2線","右上隅","前の手の隣","接触","アタリ"]],[13,"N4","W",[],"相手の1子をアタリにする。",["4線","上辺","前の手からケイマの位置","接触","アタリ"]],[14,"N1","B",["N2"],"N1に打ち、N2の白1子（11）を取る。",["1線","上辺","1子取り"]],[15,"O3","W",[],"相手の1子をアタリにする。",["3線","右上隅","前の手からケイマの位置","接触","アタリ"]],[16,"P3","B",[],"相手の1子をアタリにする。",["3線","右上隅","前の手の隣","接触","アタリ"]],[17,"N2","W",["N3"],"取られた点N2に打ち返し、N3の黒1子（4）を取る。1子ずつの取り合い（コウの形）。",["再着手","2線","上辺","前の手からケイマの位置","1子取り"]],[18,"O4","B",[],"黒は取り返さず、O4へ。",["4線","右上隅","前の手からケイマの位置","接触","アタリ"]],[19,"N3","W",[],"N3に打って（17で取った点）つなぎ、取り合いが決着。",["再着手","3線","上辺","前の手の斜め"]],[20,"Q2","B",[],"相手の1子をアタリにする。",["2線","右上隅","接触","アタリ"]],[21,"J3","W",[],"",["3線","上辺"]],[22,"F3","B",[],"",["3線","左上隅"]],[23,"R14","W",[],"",["3線","右下隅","前の手から遠い場所"]],[24,"N17","B",[],"",["3線","下辺"]],[25,"C14","W",[],"",["3線","左下隅","前の手から遠い場所"]],[26,"G17","B",[],"",["3線","下辺"]],[27,"H17","W",[],"",["3線","下辺","前の手の隣","接触"]],[28,"H16","B",[],"",["4線","下辺","前の手の隣","接触"]],[29,"M17","W",[],"",["3線","下辺","接触"]],[30,"M18","B",[],"",["2線","下辺","前の手の隣","接触"]],[31,"N18","W",[],"",["2線","下辺","前の手の隣","接触"]],[32,"O18","B",[],"相手の1子をアタリにする。",["2線","右下隅","前の手の隣","接触","アタリ"]],[33,"N16","W",[],"相手の1子をアタリにする。",["4線","下辺","前の手からケイマの位置","接触","アタリ"]],[34,"O17","B",[],"",["3線","右下隅","前の手の斜め"]],[35,"L18","W",[],"相手の1子をアタリにする。",["2線","下辺","接触","アタリ"]],[36,"N19","B",["N18"],"N19に打ち、N18の白1子（31）を取る。",["1線","下辺","前の手からケイマの位置","1子取り"]],[37,"J16","W",[],"",["4線","下辺","接触"]],[38,"H18","B",[],"相手の1子をアタリにする。",["2線","下辺","前の手からケイマの位置","接触","アタリ"]],[39,"J17","W",[],"",["3線","下辺","前の手の斜め"]],[40,"G16","B",[],"",["4線","下辺","前の手からケイマの位置"]],[41,"C17","W",[],"",["3線","左下隅"]],[42,"C16","B",[],"",["3線","左下隅","前の手の隣","接触"]],[43,"D17","W",[],"",["3線","左下隅","前の手の斜め","接触"]],[44,"E16","B",[],"",["4線","左下隅","前の手の斜め"]],[45,"F18","W",[],"",["2線","左下隅","前の手からケイマの位置"]],[46,"G18","B",[],"",["2線","下辺","前の手の隣","接触"]],[47,"B16","W",[],"",["2線","左下隅","接触"]],[48,"B15","B",[],"",["2線","左下隅","前の手の隣","接触"]],[49,"B17","W",[],"",["2線","左下隅","前の手から一間"]],[50,"C15","B",[],"",["3線","左下隅","前の手からケイマの位置","接触"]],[51,"F17","W",[],"",["3線","左下隅","接触"]],[52,"F16","B",[],"",["4線","左下隅","前の手の隣","接触"]],[53,"E14","W",[],"",["5線","左下隅","前の手からケイマの位置"]],[54,"E17","B",[],"",["3線","左下隅","接触"]],[55,"E18","W",[],"",["2線","左下隅","前の手の隣","接触"]],[56,"F19","B",[],"",["1線","左下隅","前の手の斜め","接触"]],[57,"D19","W",[],"",["1線","左下隅","前の手から一間"]],[58,"C13","B",[],"",["3線","左辺","接触"]],[59,"B14","W",[],"",["2線","左下隅","前の手の斜め","接触"]],[60,"B13","B",[],"",["2線","左辺","前の手の隣","接触"]],[61,"A14","W",[],"",["1線","左下隅","前の手の斜め"]],[62,"H14","B",[],"",["6線","下辺"]],[63,"D13","W",[],"",["4線","左辺","接触"]],[64,"L17","B",[],"相手の1子をアタリにする。",["3線","下辺","接触","アタリ"]],[65,"R16","W",[],"",["3線","右下隅","接触"]],[66,"R17","B",[],"",["3線","右下隅","前の手の隣","接触"]],[67,"Q17","W",[],"",["3線","右下隅","前の手の隣","接触"]],[68,"R15","B",[],"相手の1子をアタリにする。",["3線","右下隅","前の手からケイマの位置","接触","アタリ"]],[69,"S16","W",[],"",["2線","右下隅","前の手の斜め"]],[70,"Q15","B",[],"",["4線","右下隅","前の手からケイマの位置"]],[71,"S15","W",[],"",["2線","右下隅","前の手から一間","接触"]],[72,"Q18","B",[],"相手の1子をアタリにする。",["2線","右下隅","接触","アタリ"]],[73,"Q14","W",[],"",["4線","右下隅","接触"]],[74,"O15","B",[],"",["5線","右下隅","前の手からケイマの位置"]],[75,"M16","W",[],"",["4線","下辺","前の手からケイマの位置"]],[76,"L16","B",[],"",["4線","下辺","前の手の隣","接触"]],[77,"L15","W",[],"",["5線","下辺","前の手の隣","接触"]],[78,"K18","B",[],"相手の1子をアタリにする。",["2線","下辺","接触","アタリ"]],[79,"N14","W",[],"",["6線","下辺"]],[80,"O14","B",[],"",["6線","右下隅","前の手の隣","接触"]],[81,"O13","W",[],"",["6線","右辺","前の手の隣","接触"]],[82,"N13","B",[],"",["7線","中央","前の手の隣","接触"]],[83,"P14","W",[],"",["5線","右下隅","前の手からケイマの位置","接触"]],[84,"O16","B",[],"",["4線","右下隅","前の手からケイマの位置","接触"]],[85,"K16","W",[],"相手の2子をアタリにする。",["4線","下辺","接触","アタリ"]],[86,"L19","B",["L18"],"L19に打ち、L18の白1子（35）を取る。",["1線","下辺","1子取り"]],[87,"O12","W",[],"",["6線","右辺"]],[88,"M14","B",[],"相手の1子をアタリにする。",["6線","下辺","接触","アタリ"]],[89,"N12","W",[],"相手の1子をアタリにする。",["7線","中央","前の手からケイマの位置","接触","アタリ"]],[90,"M13","B",[],"",["7線","中央","前の手の斜め"]],[91,"P6","W",[],"",["5線","右上隅"]],[92,"N5","B",[],"",["5線","上辺","前の手からケイマの位置","接触"]],[93,"L2","W",[],"相手の1子をアタリにする。",["2線","上辺","接触","アタリ"]],[94,"O6","B",[],"",["6線","右上隅","接触"]],[95,"O7","W",[],"",["6線","右辺","前の手の隣","接触"]],[96,"N7","B",[],"",["7線","中央","前の手の隣","接触"]],[97,"O8","W",[],"",["6線","右辺","前の手の斜め"]],[98,"N8","B",[],"",["7線","中央","前の手の隣","接触"]],[99,"N9","W",[],"",["7線","中央","前の手の隣","接触"]],[100,"M9","B",[],"",["8線","中央","前の手の隣","接触"]],[101,"N10","W",[],"",["7線","中央","前の手の斜め"]],[102,"S5","B",[],"",["2線","右上隅"]],[103,"S6","W",[],"",["2線","右上隅","前の手の隣","接触"]],[104,"M1","B",[],"",["1線","上辺"]],[105,"L1","W",[],"相手の3子をアタリにする。",["1線","上辺","前の手の隣","接触","アタリ"]],[106,"O1","B",[],"",["1線","右上隅"]],[107,"L4","W",[],"",["4線","上辺"]],[108,"C9","B",[],"",["3線","左辺","前の手から遠い場所"]],[109,"C4","W",[],"",["3線","左上隅","接触"]],[110,"C3","B",[],"",["3線","左上隅","前の手の隣","接触"]],[111,"D5","W",[],"",["4線","左上隅","前の手からケイマの位置","接触"]],[112,"E4","B",[],"",["4線","左上隅","前の手の斜め"]],[113,"C11","W",[],"",["3線","左辺"]],[114,"B11","B",[],"",["2線","左辺","前の手の隣","接触"]],[115,"B12","W",[],"",["2線","左辺","前の手の隣","接触"]],[116,"B10","B",[],"",["2線","左辺","前の手から一間"]],[117,"C12","W",[],"相手の2子をアタリにする。",["3線","左辺","前の手からケイマの位置","接触","アタリ"]],[118,"B7","B",[],"",["2線","左辺"]],[119,"C7","W",[],"",["3線","左辺","前の手の隣","接触"]],[120,"C8","B",[],"",["3線","左辺","前の手の隣","接触"]],[121,"E8","W",[],"",["5線","左辺","前の手から一間"]],[122,"E9","B",[],"",["5線","左辺","前の手の隣","接触"]],[123,"F9","W",[],"",["6線","左辺","前の手の隣","接触"]],[124,"B6","B",[],"",["2線","左上隅","接触"]],[125,"B5","W",[],"",["2線","左上隅","前の手の隣","接触"]],[126,"E7","B",[],"",["5線","左辺","接触"]],[127,"D8","W",[],"",["4線","左辺","前の手の斜め","接触"]],[128,"D7","B",[],"",["4線","左辺","前の手の隣","接触"]],[129,"F7","W",[],"",["6線","左辺","前の手から一間","接触"]],[130,"E6","B",[],"",["5線","左上隅","前の手の斜め"]],[131,"B3","W",[],"",["2線","左上隅","接触"]],[132,"C2","B",[],"",["2線","左上隅","前の手の斜め"]],[133,"E5","W",[],"",["5線","左上隅","接触"]],[134,"F6","B",[],"",["6線","左上隅","前の手の斜め","接触"]],[135,"F5","W",[],"",["5線","左上隅","前の手の隣","接触"]],[136,"G7","B",[],"相手の1子をアタリにする。",["7線","中央","前の手からケイマの位置","接触","アタリ"]],[137,"F8","W",[],"",["6線","左辺","前の手の斜め"]],[138,"G5","B",[],"",["5線","上辺","接触"]],[139,"B2","W",[],"",["2線","左上隅","接触"]],[140,"B1","B",[],"",["1線","左上隅","前の手の隣","接触"]],[141,"A4","W",[],"",["1線","左上隅"]],[142,"A8","B",[],"",["1線","左辺"]],[143,"F4","W",[],"",["4線","左上隅","接触"]],[144,"E2","B",[],"",["2線","左上隅","前の手からケイマの位置"]],[145,"G4","W",[],"",["4線","上辺","接触"]],[146,"H5","B",[],"",["5線","上辺","前の手の斜め"]],[147,"G2","W",[],"",["2線","上辺","接触"]],[148,"F2","B",[],"",["2線","左上隅","前の手の隣","接触"]],[149,"D3","W",[],"相手の2子をアタリにする。",["3線","左上隅","前の手からケイマの位置","接触","アタリ"]],[150,"E3","B",[],"相手の1子をアタリにする。",["3線","左上隅","前の手の隣","接触","アタリ"]],[151,"A2","W",[],"",["1線","左上隅"]],[152,"A6","B",[],"",["1線","左上隅"]],[153,"A5","W",[],"",["1線","左上隅","前の手の隣","接触"]],[154,"H2","B",[],"相手の1子をアタリにする。",["2線","上辺","接触","アタリ"]],[155,"J2","W",[],"相手の1子をアタリにする。",["2線","上辺","前の手の隣","接触","アタリ"]],[156,"G1","B",["G2"],"G1に打ち、G2の白1子（147）を取る。",["1線","上辺","前の手からケイマの位置","1子取り"]],[157,"M6","W",[],"",["6線","上辺"]],[158,"N6","B",[],"",["6線","上辺","前の手の隣","接触"]],[159,"H8","W",[],"",["8線","中央"]],[160,"H7","B",[],"",["7線","中央","前の手の隣","接触"]],[161,"J8","W",[],"",["8線","中央","前の手の斜め"]],[162,"K6","B",[],"",["6線","上辺","前の手からケイマの位置"]],[163,"M5","W",[],"",["5線","上辺","前の手からケイマの位置","接触"]],[164,"L7","B",[],"",["7線","中央","前の手からケイマの位置"]],[165,"L6","W",[],"",["6線","上辺","前の手の隣","接触"]],[166,"K7","B",[],"",["7線","中央","前の手の斜め"]],[167,"J13","W",[],"",["7線","中央"]],[168,"L9","B",[],"",["9線","中央"]],[169,"H13","W",[],"",["7線","中央","接触"]],[170,"J14","B",[],"",["6線","下辺","前の手の斜め","接触"]],[171,"L13","W",[],"",["7線","中央","前の手からケイマの位置","接触"]],[172,"K15","B",[],"",["5線","下辺","前の手からケイマの位置","接触"]],[173,"K14","W",[],"相手の1子をアタリにする。",["6線","下辺","前の手の隣","接触","アタリ"]],[174,"J15","B",[],"",["5線","下辺","前の手の斜め","接触"]],[175,"G14","W",[],"相手の4子をアタリにする。",["6線","下辺","前の手からケイマの位置","接触","アタリ"]],[176,"H15","B",[],"",["5線","下辺","前の手の斜め"]],[177,"S4","W",[],"",["2線","右上隅","前の手から遠い場所","接触"]],[178,"S3","B",[],"",["2線","右上隅","前の手の隣","接触"]],[179,"S17","W",[],"相手の1子をアタリにする。",["2線","右下隅","前の手から遠い場所","接触","アタリ"]],[180,"D9","B",[],"",["4線","左辺","前の手から遠い場所","接触"]],[181,"F10","W",[],"",["6線","左辺","前の手からケイマの位置"]],[182,"R18","B",[],"",["2線","右下隅","前の手から遠い場所"]],[183,"R4","W",[],"",["3線","右上隅","前の手から遠い場所","接触"]],[184,"R3","B",["Q3"],"R3に打ち、Q3の白1子（9）を取る。",["3線","右上隅","前の手の隣","1子取り"]],[185,"R5","W",[],"相手の1子をアタリにする。",["3線","右上隅","前の手から一間","接触","アタリ"]],[186,"J10","B",[],"",["9線","中央","前の手から遠い場所"]],[187,"H10","W",[],"",["8線","中央","前の手の隣","接触"]],[188,"K5","B",[],"",["5線","上辺"]],[189,"L5","W",[],"",["5線","上辺","前の手の隣","接触"]],[190,"L14","B",[],"相手の1子をアタリにする。",["6線","下辺","前の手から遠い場所","接触","アタリ"]],[191,"K13","W",[],"",["7線","中央","前の手の斜め"]],[192,"K10","B",[],"",["10線","中央"]],[193,"M12","W",[],"相手の4子をアタリにする。",["8線","中央","接触","アタリ"]],[194,"M15","B",["L15"],"M15に打ち、L15の白1子（77）を取る。",["5線","下辺","1子取り"]],[195,"H11","W",[],"",["8線","中央"]],[196,"S18","B",[],"",["2線","右下隅","前の手から遠い場所","接触"]],[197,"T3","W",[],"",["1線","右上隅","前の手から遠い場所","接触"]],[198,"T2","B",[],"相手の1子をアタリにする。",["1線","右上隅","前の手の隣","接触","アタリ"]],[199,"T4","W",[],"",["1線","右上隅","前の手から一間"]],[200,"S2","B",[],"",["2線","右上隅","前の手からケイマの位置"]],[201,"A15","W",[],"",["1線","左下隅","前の手から遠い場所","接触"]],[202,"T17","B",[],"",["1線","右下隅","前の手から遠い場所","接触"]],[203,"M7","W",[],"",["7線","中央","前の手から遠い場所","接触"]],[204,"M8","B",[],"",["8線","中央","前の手の隣","接触"]],[205,"K8","W",[],"",["8線","中央","前の手から一間","接触"]],[206,"L8","B",[],"",["8線","中央","前の手の隣","接触"]],[207,"L11","W",[],"",["9線","中央"]],[208,"D11","B",[],"",["4線","左辺","接触"]],[209,"E11","W",[],"",["5線","左辺","前の手の隣","接触"]],[210,"D10","B",[],"",["4線","左辺","前の手の斜め"]],[211,"D12","W",[],"",["4線","左辺","前の手から一間","接触"]],[212,"T16","B",[],"",["1線","右下隅","前の手から遠い場所","接触"]],[213,"S14","W",[],"",["2線","右下隅","前の手からケイマの位置"]],[214,"G8","B",[],"",["7線","中央","前の手から遠い場所","接触"]],[215,"G9","W",[],"",["7線","中央","前の手の隣","接触"]],[216,"K11","B",[],"",["9線","中央","接触"]],[217,"P5","W",[],"",["5線","右上隅","接触"]],[218,"O5","B",[],"",["5線","右上隅","前の手の隣","接触"]],[219,"K12","W",[],"",["8線","中央","接触"]],[220,"K4","B",[],"",["4線","上辺","前の手から遠い場所","接触"]],[221,"K3","W",[],"",["3線","上辺","前の手の隣","接触"]],[222,"A12","B",[],"",["1線","左辺","前の手から遠い場所","接触"]],[223,"C10","W",[],"",["3線","左辺","接触"]],[224,"B9","B",[],"",["2線","左辺","前の手の斜め"]],[225,"J1","W",[],"",["1線","上辺","前の手から遠い場所"]],[226,"H1","B",[],"",["1線","上辺","前の手の隣","接触"]],[227,"J4","W",[],"",["4線","上辺","接触"]],[228,"J5","B",[],"",["5線","上辺","前の手の隣","接触"]],[229,"J7","W",[],"",["7線","中央","前の手から一間","接触"]],[230,"J6","B",[],"",["6線","上辺","前の手の隣","接触"]],[231,"P15","W",[],"相手の3子をアタリにする。",["5線","右下隅","前の手から遠い場所","接触","アタリ"]],[232,"P16","B",[],"",["4線","右下隅","前の手の隣","接触"]],[233,"T15","W",[],"相手の2子をアタリにする。",["1線","右下隅","接触","アタリ"]],[234,"T18","B",[],"",["1線","右下隅"]],[235,"J11","W",[],"",["9線","中央","前の手から遠い場所","接触"]],[236,"Q5","B",[],"",["4線","右上隅","接触"]],[237,"Q6","W",[],"",["4線","右上隅","前の手の隣","接触"]],[238,"M10","B",[],"",["8線","中央","接触"]],[239,"M11","W",[],"",["8線","中央","前の手の隣","接触"]],[240,"F15","B",[],"",["5線","左下隅"]],[241,"F14","W",[],"最終手（F14）。",["6線","左下隅","前の手の隣","接触"]]],"phases":[[1,22,"序盤：置石へのカカリと上辺の取り合い","白は置石D4・Q4に、小ゲイマの位置（C6・R6）から打ち始める。黒は上辺の三線（G3・N3）に出て、白のH3・M3・Q3と上辺で接触する。N2〜N3付近では1子ずつの取り合い（11〜19）が起こり、その後20（Q2）・21（J3）・22（F3）と上辺が続く。","上辺12手、右上隅8手、左上隅2手"],[23,66,"下辺から左下へ","23（R14）で右下に打った後、手は下辺と左下に移る。M〜O筋の17〜18路（24〜36）では黒が下辺に連なり、36（N19）でN18の白1子を取る。左下はB〜F筋の13〜19路（41〜63）で白黒が組み合う。","左下隅19手、下辺17手、右下隅5手"],[67,90,"右下から右辺の下半分へ","右下のQ〜S筋（65〜72）から、O〜Q筋の14〜16路（73〜84）へ。L〜M筋の15〜16路やK16・K18（75〜78・85）の下辺中央付近でも石が接し、86（L19）でL18の白1子を取る。87〜90はN12・O12・M13・M14と右辺の下〜中ほど。","右下隅11手、下辺8手、中央3手"],[91,107,"右辺の上〜中ほど","N〜P筋の5〜10路（91〜101）で石が接する。そのほか93（L2）、104〜106（M1・L1・O1）の上辺、102・103（S5・S6）の右上、107（L4）と、各所に手が飛ぶ。","右上隅5手、上辺5手、中央5手"],[108,160,"左辺から左上の長い接触戦","B〜C筋の3〜12路（108〜125）で左辺の石が組み合い、D〜G筋の4〜9路（126〜138）に広がる。続いてA〜B筋の1〜8路とE〜H筋の2〜5路（139〜155）へ進み、156（G1）でG2の白1子を取る。","左上隅23手、左辺18手、上辺9手"],[161,200,"盤の中ほどと右辺の競り合い","J〜M筋の5〜8路（161〜166）、G〜L筋の13〜15路（167〜176）と中ほどで競り合う。右辺ではR3〜R5・S3〜S4（177〜185）、T2〜T4・S2（197〜200）と辺の石が増える。184（R3）でQ3の白1子、194（M15）でL15の白1子を取る。","中央13手、右上隅9手、下辺8手"],[201,241,"ヨセ","A12・A15、T15〜T18、S14などの辺、H1・J1の上辺、O5〜Q6周辺、そして中ほどの境目（M7・M8・K8・L8・G8・G9、D9〜D12、J4〜J7、J11・K11・K12、M10・M11）に手が続く。最終手はF15・F14。終局時にも、右辺中ほど（P〜T筋の7〜13路付近）は打たれないまま空いている。","中央13手、右下隅7手、左辺7手"]],"scenes":[[1,"白1・3：置石D4・Q4に小ゲイマでカカリ"],[11,"N2〜N3付近の取り合いが始まる（11〜19）"],[14,"黒14がN2の白1子を取る"],[17,"白17がN3の黒1子を取り返す（コウの形）"],[19,"白19でつないで取り合いが決着"],[36,"黒36がN18の白1子を取る"],[86,"黒86がL18の白1子を取る"],[156,"黒156がG2の白1子を取る"],[184,"黒184がQ3の白1子を取る"],[194,"黒194がL15の白1子を取る"],[241,"最終手（総譜の241手目）"]],"bcap":6,"wcap":1};
+const COLS="ABCDEFGHJKLMNOPQRST", NB=19, CELL=30, M=30;
+const W=DATA.wr||null;
+const mv=DATA.moves, HAND=["D4","Q4","D16","Q16"];
+const $=id=>document.getElementById(id);
+const st={k:0,tab:"flow",numMode:1,spd:1,memos:{}};
+const NUMMODES=["最新のみ","直近10手","すべて","なし"], SPDS=[["ゆっくり",1600],["ふつう",900],["はやい",350]];
+let timer=null;
+function pt(p){return [COLS.indexOf(p[0]),parseInt(p.slice(1))-1]}
+function stateAt(k){
+  const g=Array.from({length:NB},()=>Array(NB).fill(null));
+  for(const p of HAND){const[x,y]=pt(p);g[y][x]={c:"B",n:0}}
+  let bc=0,wc=0;
+  for(let i=0;i<k;i++){
+    const m=mv[i],[x,y]=pt(m[1]);
+    g[y][x]={c:m[2],n:m[0]};
+    for(const q of m[3]){const[a,b]=pt(q);g[b][a]=null;if(m[2]==="B")bc++;else wc++}
+  }
+  return {g,bc,wc};
+}
+function xyPos(x,y){return [M+x*CELL,M+y*CELL]}
+function render(){
+  const k=st.k,{g,bc,wc}=stateAt(k);
+  let s='<defs><radialGradient id="gb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#666"/><stop offset="1" stop-color="#050505"/></radialGradient><radialGradient id="gw" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcabf"/></radialGradient></defs>';
+  s+='<rect x="0" y="0" width="600" height="600" rx="6" fill="#e5bf79"/>';
+  for(let i=0;i<NB;i++){const a=M+i*CELL;
+    s+=`<line x1="${M}" y1="${a}" x2="${M+18*CELL}" y2="${a}" stroke="#5a4320" stroke-width="${i==0||i==18?1.6:1}"/>`;
+    s+=`<line x1="${a}" y1="${M}" x2="${a}" y2="${M+18*CELL}" stroke="#5a4320" stroke-width="${i==0||i==18?1.6:1}"/>`;
+    s+=`<text x="${a}" y="18" font-size="12" text-anchor="middle" fill="#5a4320">${COLS[i]}</text>`;
+    s+=`<text x="12" y="${a+4}" font-size="12" text-anchor="middle" fill="#5a4320">${i+1}</text>`;
+  }
+  for(const x of[3,9,15])for(const y of[3,9,15]){const[a,b]=xyPos(x,y);s+=`<circle cx="${a}" cy="${b}" r="3" fill="#5a4320"/>`}
+  const cur=k>0?mv[k-1]:null;
+  for(let y=0;y<NB;y++)for(let x=0;x<NB;x++){
+    const c=g[y][x]; if(!c)continue;
+    const[a,b]=xyPos(x,y);
+    s+=`<g class="stone" data-n="${c.n}"><circle cx="${a}" cy="${b}" r="14" fill="url(#${c.c==="B"?"gb":"gw"})" stroke="#222" stroke-width=".6"/>`;
+    const show=c.n>0&&(st.numMode===2||(st.numMode===1&&c.n>k-10)||(st.numMode===0&&c.n===k));
+    if(show){s+=`<text x="${a}" y="${b+4}" font-size="${c.n>99?10:12}" text-anchor="middle" fill="${c.c==="B"?"#fff":"#111"}">${c.n}</text>`}
+    s+='</g>';
+  }
+  if(cur){
+    for(const q of cur[3]){const[x,y]=pt(q),[a,b]=xyPos(x,y);s+=`<path d="M${a-6} ${b-6}L${a+6} ${b+6}M${a+6} ${b-6}L${a-6} ${b+6}" stroke="#c0392b" stroke-width="2" opacity=".75"/>`}
+    const[x,y]=pt(cur[1]),[a,b]=xyPos(x,y);
+    s+=`<circle cx="${a}" cy="${b}" r="17" fill="none" stroke="#d4a017" stroke-width="2.6"/>`;
+  }
+  $("board").innerHTML=s;
+  $("slider").value=k; $("pos").textContent=`${k} / 241`;
+  // info
+  let h;
+  if(!cur){
+    h=`<h2>開始前</h2><p class="note">黒の置石4子（D4・Q4・D16・Q16）が置かれた状態です。▶で1手目へ進みます。</p><p class="dim">※置石の判断は画像からの読み取りです（確認状況タブ参照）。</p>`;
+  }else{
+    const col=cur[2]==="B"?"黒":"白";
+    const chips=cur[5].map(t=>`<span class="chip${/取り|アタリ/.test(t)?" hot":""}">${t}</span>`).join("");
+    h=`<h2><span class="dot ${cur[2]}"></span>${col}${cur[0]}　${cur[1]}</h2><div class="chips">${chips}</div><p class="note">${cur[4]||"特記する取り合いはありません。"}</p>`;
+  }
+  h+=`<p class="dim" style="margin:8px 0 0">取った石：黒 ${bc}子／白 ${wc}子</p>`;
+  $("info").innerHTML=h;
+  wrRender(k);
+  // flow highlight
+  document.querySelectorAll(".phase").forEach(e=>{e.classList.toggle("cur",k>=+e.dataset.a&&k<=+e.dataset.b)});
+  document.querySelectorAll("#grid button").forEach(e=>e.classList.toggle("cur",+e.dataset.n===k));
+  memoShow();
+  try{self.claude?.hot?.snapshot(()=>({k:st.k,tab:st.tab,memos:st.memos,numMode:st.numMode,spd:st.spd}))}catch(e){}
+}
+function pct(v){return (v*100).toFixed(1)+"%"}
+function lossOf(i){ // i手目を打った側が失った勝率（0〜1）。プラスが損
+  if(!W||i<1)return 0;const d=W.b[i]-W.b[i-1];return mv[i-1][2]==="B"?-d:d}
+function lossCls(l){return l>=.10?2:l>=.04?1:0}
+function wrBuild(){
+  if(!W){$("wr").innerHTML='<h2>勝率（AI解析）</h2><p class="dim" style="margin:0">まだ解析結果が入っていません。解析が入ると、ここに黒白の勝率バーと、1手ごとの動きのグラフが出ます。</p>';return}
+  const n=W.b.length-1,X=i=>8+i*(584/n),Y=v=>10+(1-v)*100;
+  let s='<rect x="8" y="10" width="584" height="100" fill="#f8f4ea" stroke="#1c1411" stroke-width=".8"/>';
+  let area="M8 110";for(let i=0;i<=n;i++)area+=`L${X(i).toFixed(1)} ${Y(W.b[i]).toFixed(1)}`;area+="L592 110Z";
+  s+=`<path d="${area}" fill="#161210"/>`;
+  s+='<line x1="8" y1="60" x2="592" y2="60" stroke="#c9a02c" stroke-width="1" stroke-dasharray="4 3"/>';
+  const bw=Math.max(1.2,584/n-.6);
+  for(let i=1;i<=n;i++){const l=lossOf(i),c=lossCls(l);if(Math.abs(l)<.005)continue;
+    const h=Math.min(34,Math.abs(l)*170),col=l<0?"var(--ok)":c===2?"var(--bad)":c===1?"var(--mid)":"var(--sub)";
+    s+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(150-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"/>`}
+  s+='<line x1="8" y1="150" x2="592" y2="150" stroke="var(--line)"/>';
+  s+='<text x="10" y="22" font-size="11" fill="#161210">白</text><text x="10" y="106" font-size="11" fill="#fff">黒</text>';
+  s+='<line id="wrcur" x1="0" y1="6" x2="0" y2="152" stroke="#d4a017" stroke-width="2"/>';
+  $("wr").innerHTML=`<h2>勝率（AI解析）<span id="wrscore"></span></h2><div class="wrbar"><div class="b" id="wrb"></div><div class="w" id="wrw"></div></div><div class="wrsub"><span id="wrmove"></span><span id="wrbest"></span></div><svg id="wrchart" viewBox="0 0 600 156" role="img" aria-label="勝率の推移"></svg><div class="legend"><span><i style="background:var(--bad)"></i>10%以上の損</span><span><i style="background:var(--mid)"></i>4%以上の損</span><span><i style="background:var(--sub)"></i>小さな損</span><span><i style="background:var(--ok)"></i>得</span></div><p class="dim" style="margin:4px 0 0;font-size:11.5px">${W.note||""}</p>`;
+  $("wrchart").innerHTML=s;
+  $("wrchart").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600;stop();go(Math.round((x-8)/(584/n)))});
+}
+function wrRender(k){
+  if(!W)return;const b=W.b[k],n=W.b.length-1;
+  $("wrb").style.width=Math.max(18,Math.min(82,b*100))+"%";$("wrb").textContent="黒 "+pct(b);$("wrw").textContent="白 "+pct(1-b);
+  if(W.s){const sc=W.s[k];$("wrscore").textContent="目数差 "+(sc>=0?"黒":"白")+"+"+Math.abs(sc).toFixed(1)+"目"}
+  if(k===0){$("wrmove").textContent="開始時の形勢";}
+  else{const l=lossOf(k),c=l<-.005?"g":"s"+lossCls(l),who=mv[k-1][2]==="B"?"黒":"白";
+    $("wrmove").innerHTML=`${who}${k}で <span class="sw ${c}">${l>0?"−":"+"}${pct(Math.abs(l))}</span>`}
+  $("wrbest").textContent="";
+  const x=8+k*(584/n);$("wrcur").setAttribute("x1",x);$("wrcur").setAttribute("x2",x);
+}
+function sgf(){
+  const L="abcdefghijklmnopqrs",c=p=>{const[x,y]=pt(p);return L[x]+L[y]};
+  return "(;GM[1]FF[4]SZ[19]HA[4]KM[0]RU[Japanese]DT[1682]PW[本因坊道策]RE[W+14]AB"+HAND.map(p=>"["+c(p)+"]").join("")+mv.map(m=>";"+m[2]+"["+c(m[1])+"]").join("")+")";
+}
+function go(k){st.k=Math.max(0,Math.min(241,k));render()}
+function stop(){if(timer){clearInterval(timer);timer=null;$("b-play").textContent="▶ 自動再生";$("b-play").classList.remove("on")}}
+function play(){
+  if(timer){stop();return}
+  if(st.k>=241)st.k=0;
+  $("b-play").textContent="⏸ 停止";$("b-play").classList.add("on");
+  timer=setInterval(()=>{if(st.k>=241){stop();return}go(st.k+1)},SPDS[st.spd][1]);
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600)}
+function memoShow(){
+  const key=String(st.k), ta=$("memo");
+  $("memo-h").textContent=st.k===0?"開始前のメモ":`${mv[st.k-1][2]==="B"?"黒":"白"}${st.k}（${mv[st.k-1][1]}）へのメモ`;
+  if(document.activeElement!==ta)ta.value=st.memos[key]||"";
+}
+function saveMemos(){try{localStorage.setItem("kifu1682memos",JSON.stringify(st.memos))}catch(e){}}
+function build(){
+  $("p-flow").innerHTML=DATA.phases.map(p=>`<div class="phase" data-a="${p[0]}" data-b="${p[1]}"><h3>${p[0]}〜${p[1]}手　${p[2]}</h3><p>${p[3]}</p><p class="dim" style="font-size:12px">この区間で多い場所：${p[4]}</p></div>`).join("")+`<p class="dim">場所の流れの要約で、手の良し悪しの評価ではありません。タップでその区間の最初へ進みます。</p>`;
+  document.querySelectorAll(".phase").forEach(e=>e.onclick=()=>{stop();go(+e.dataset.a)});
+  $("p-scene").innerHTML=DATA.scenes.map(s=>`<button class="scene" data-n="${s[0]}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join("");
+  document.querySelectorAll(".scene").forEach(e=>e.onclick=()=>{stop();go(+e.dataset.n)});
+  wrBuild();
+  $("grid").innerHTML=mv.map(m=>`<button class="${m[2]} l${lossCls(lossOf(m[0]))}" data-n="${m[0]}">${m[0]}<small>${m[1]}</small></button>`).join("");
+  document.querySelectorAll("#grid button").forEach(e=>e.onclick=()=>{stop();go(+e.dataset.n)});
+}
+function tab(t){
+  st.tab=t;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));
+}
+function start(d){
+  try{const s=JSON.parse(localStorage.getItem("kifu1682memos")||"{}");Object.assign(st.memos,s)}catch(e){}
+  if(d&&typeof d.k==="number"){st.k=d.k;st.tab=d.tab||"flow";st.numMode=d.numMode??1;st.spd=d.spd??1;Object.assign(st.memos,d.memos||{})}
+  build();
+  $("b-num").textContent="数字："+NUMMODES[st.numMode];$("b-spd").textContent="速さ："+SPDS[st.spd][0];
+  tab(st.tab);render();
+}
+$("slider").oninput=e=>{stop();go(+e.target.value)};
+$("b-start").onclick=()=>{stop();go(0)};$("b-end").onclick=()=>{stop();go(241)};
+$("b-prev").onclick=()=>{stop();go(st.k-1)};$("b-next").onclick=()=>{stop();go(st.k+1)};
+$("b-m10").onclick=()=>{stop();go(st.k-10)};$("b-p10").onclick=()=>{stop();go(st.k+10)};
+$("b-play").onclick=play;
+$("b-num").onclick=()=>{st.numMode=(st.numMode+1)%4;$("b-num").textContent="数字："+NUMMODES[st.numMode];render()};
+$("b-spd").onclick=()=>{st.spd=(st.spd+1)%3;$("b-spd").textContent="速さ："+SPDS[st.spd][0];if(timer){stop();play()}};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$("board").addEventListener("click",e=>{const g=e.target.closest(".stone");if(g&&+g.dataset.n>0){stop();go(+g.dataset.n)}});
+$("b-sgf").onclick=async()=>{try{await navigator.clipboard.writeText(sgf());toast("SGFをコピーしました")}catch(e){toast("コピーできませんでした")}};
+$("memo").addEventListener("input",e=>{const k=String(st.k),v=e.target.value;if(v)st.memos[k]=v;else delete st.memos[k];saveMemos()});
+$("memo-copy").onclick=async()=>{
+  const ks=Object.keys(st.memos).map(Number).sort((a,b)=>a-b);
+  if(!ks.length){toast("メモはまだありません");return}
+  const t=ks.map(k=>`【${k===0?"開始前":(mv[k-1][2]==="B"?"黒":"白")+k+" "+mv[k-1][1]}】\n${st.memos[k]}`).join("\n\n");
+  try{await navigator.clipboard.writeText(t);toast("コピーしました")}catch(e){toast("コピーできませんでした")}
+};
+addEventListener("keydown",e=>{
+  if(/TEXTAREA|INPUT/.test(document.activeElement.tagName)&&document.activeElement.type!=="range")return;
+  if(e.key==="ArrowRight"){stop();go(st.k+1)}else if(e.key==="ArrowLeft"){stop();go(st.k-1)}else if(e.key===" "){e.preventDefault();play()}
+});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
